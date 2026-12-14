@@ -1,0 +1,41 @@
+name: Backend
+on:
+  push:
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: compter_test
+          POSTGRES_USER: compter_test
+          POSTGRES_PASSWORD: test_only_password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U compter_test -d compter_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Compile and verify against PostgreSQL
+        run: ./mvnw --batch-mode clean verify
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/compter_test
+          DB_USERNAME: compter_test
+          DB_PASSWORD: test_only_password
