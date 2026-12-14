@@ -1,0 +1,6 @@
+compter:
+  extra-tenants:
+    segundo:
+      url: ${SECOND_DB_URL:jdbc:postgresql://localhost:5433/compter_second}
+      username: ${SECOND_DB_USERNAME:compter_second}
+      password: ${SECOND_DB_PASSWORD}
